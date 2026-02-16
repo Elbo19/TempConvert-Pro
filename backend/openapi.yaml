@@ -1,0 +1,117 @@
+openapi: 3.0.3
+info:
+  title: Temperature Conversion API
+  version: 1.0.0
+  description: API for converting temperatures between Celsius and Fahrenheit.
+servers:
+  - url: http://localhost:8080
+paths:
+  /:
+    get:
+      summary: API information
+      description: Returns basic API information and available endpoints.
+      responses:
+        "200":
+          description: API information
+          content:
+            application/json:
+              schema:
+                type: object
+  /celsius-to-fahrenheit:
+    get:
+      summary: Convert Celsius to Fahrenheit (query)
+      parameters:
+        - in: query
+          name: temp
+          required: true
+          schema:
+            type: number
+            format: double
+          description: Temperature in Celsius.
+      responses:
+        "200":
+          description: Conversion result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConversionResponse"
+        "400":
+          description: Invalid or missing temperature
+    post:
+      summary: Convert Celsius to Fahrenheit (JSON body)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConversionRequest"
+      responses:
+        "200":
+          description: Conversion result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConversionResponse"
+        "400":
+          description: Invalid request body
+  /fahrenheit-to-celsius:
+    get:
+      summary: Convert Fahrenheit to Celsius (query)
+      parameters:
+        - in: query
+          name: temp
+          required: true
+          schema:
+            type: number
+            format: double
+          description: Temperature in Fahrenheit.
+      responses:
+        "200":
+          description: Conversion result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConversionResponse"
+        "400":
+          description: Invalid or missing temperature
+    post:
+      summary: Convert Fahrenheit to Celsius (JSON body)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConversionRequest"
+      responses:
+        "200":
+          description: Conversion result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConversionResponse"
+        "400":
+          description: Invalid request body
+components:
+  schemas:
+    ConversionRequest:
+      type: object
+      required:
+        - temperature
+      properties:
+        temperature:
+          type: number
+          format: double
+          description: Temperature value.
+    ConversionResponse:
+      type: object
+      properties:
+        input:
+          type: number
+          format: double
+        output:
+          type: number
+          format: double
+        input_unit:
+          type: string
+        output_unit:
+          type: string

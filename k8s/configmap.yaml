@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tempconv-config
+data:
+  BACKEND_URL: "http://tempconv-backend-service:8080"
+  ENVIRONMENT: "production"

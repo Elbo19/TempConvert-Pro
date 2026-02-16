@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package tempconv;
+
+option go_package = "github.com/elbetel/tempconv/proto";
+
+// TemperatureConversionService provides temperature conversion operations
+service TemperatureConversionService {
+  // Convert converts temperature from one unit to another
+  rpc Convert(ConvertRequest) returns (ConvertResponse) {}
+  
+  // GetSupportedUnits returns the list of supported temperature units
+  rpc GetSupportedUnits(Empty) returns (SupportedUnitsResponse) {}
+}
+
+// ConvertRequest represents a temperature conversion request
+message ConvertRequest {
+  double value = 1;
+  string from_unit = 2;
+  string to_unit = 3;
+}
+
+// ConvertResponse represents a temperature conversion response
+message ConvertResponse {
+  double result = 1;
+  string from_unit = 2;
+  string to_unit = 3;
+  double original_value = 4;
+}
+
+// Empty message for requests with no parameters
+message Empty {}
+
+// SupportedUnitsResponse contains the list of supported temperature units
+message SupportedUnitsResponse {
+  repeated string units = 1;
+}
