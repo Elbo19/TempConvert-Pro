@@ -7,7 +7,10 @@ set -e
 
 PROJECT_ID="pristine-skein-485913-i9"
 REGION="us-central1"
-CLUSTER_NAME="tempconv-cluster"
+ZONE="us-central1-a"
+CLUSTER_NAME="poker-cluster"
+ARTIFACT_REGISTRY="us-central1-docker.pkg.dev"
+REPOSITORY="tempconv"
 
 echo "========================================="
 echo "TempConv Kubernetes Deployment Script"
@@ -22,36 +25,24 @@ gcloud config set project $PROJECT_ID
 echo ""
 echo "Step 2: Building and pushing Backend Docker image..."
 cd backend
-gcloud builds submit --tag gcr.io/$PROJECT_ID/tempconv-backend:latest
+gcloud builds submit --tag $ARTIFACT_REGISTRY/$PROJECT_ID/$REPOSITORY/tempconv-backend:latest
 cd ..
 
 # Step 3: Build and push Frontend Docker image
 echo ""
 echo "Step 3: Building and pushing Frontend Docker image..."
 cd frontend
-gcloud builds submit --tag gcr.io/$PROJECT_ID/tempconv-frontend:latest
+gcloud builds submit --tag $ARTIFACT_REGISTRY/$PROJECT_ID/$REPOSITORY/tempconv-frontend:latest
 cd ..
 
-# Step 4: Create GKE cluster (skip if already exists)
+# Step 4: Use existing GKE cluster
 echo ""
-echo "Step 4: Creating GKE cluster (if not exists)..."
-if ! gcloud container clusters describe $CLUSTER_NAME --region=$REGION &> /dev/null; then
-    gcloud container clusters create $CLUSTER_NAME \
-        --region=$REGION \
-        --num-nodes=2 \
-        --machine-type=e2-medium \
-        --enable-autoscaling \
-        --min-nodes=1 \
-        --max-nodes=3
-    echo "Cluster created successfully!"
-else
-    echo "Cluster already exists, skipping creation."
-fi
+echo "Step 4: Using existing GKE cluster: $CLUSTER_NAME..."
 
 # Step 5: Get cluster credentials
 echo ""
 echo "Step 5: Getting cluster credentials..."
-gcloud container clusters get-credentials $CLUSTER_NAME --region=$REGION
+gcloud container clusters get-credentials $CLUSTER_NAME --zone=$ZONE
 
 # Step 6: Create namespace
 echo ""
